@@ -1,4 +1,4 @@
-# 🧠 Mastering OpenAI, LangChain, and Agentic Systems
+# 🧠 Game Development and LLMs: Build Games with LangChain
 **A Hands-on Course for Developers and AI Enthusiasts**
 
 ## 📘 Overview
@@ -61,26 +61,22 @@ By the end of this course, you’ll be able to:
 
 ## ⚙️ Setup Instructions
 ```bash
-git clone https://github.com/<your-repo>/mastering-langchain-agents.git
-cd mastering-langchain-agents
+git clone https://github.com/sachinkafle/Game-Development-and-LLMs-Build-Games-with-LangChain.git
+cd Game-Development-and-LLMs-Build-Games-with-LangChain/
 python -m venv venv
 source venv/bin/activate   # (Windows: venv\Scripts\activate)
 pip install -r requirements.txt
-export OPENAI_API_KEY="your_api_key_here"
 ```
 
 ## 🧩 Example Usage
 ```python
 from langchain import OpenAI, LLMChain, PromptTemplate
 prompt = PromptTemplate(input_variables=["topic"], template="Explain {topic} in simple terms.")
-chain = LLMChain(llm=OpenAI(model="gpt-4"), prompt=prompt)
+chain = LLMChain(llm=OpenAI(model="gpt-4o-mini"), prompt=prompt)
 print(chain.run("RAG in LangChain"))
 ```
 
-## 📜 License
-MIT License © 2025 Aditya Raj Poudel
 
 ## 👨‍🏫 Instructor
-**Aditya Raj Poudel**  
-AI Engineer | Researcher | Udemy Premium Instructor  
-Teaching AI, LangChain, and Agent Systems for real-world innovation.
+**Sachin Kafle**  
+AI Engineer | Researcher | Udemy Premium Instructor 
