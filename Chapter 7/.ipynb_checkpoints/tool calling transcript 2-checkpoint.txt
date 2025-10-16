@@ -1,0 +1,176 @@
+[00:00 – recap hook]
+
+on screen: “last time: 1 tool. this time: 2 tools at once!”
+voice:
+previously, we saw how the model can call one tool — our fake_weather_api.
+now let’s take it a step further.
+we’ll ask a question that actually needs two tools: one for the weather, and one for outdoor seating availability.
+watch how the llm decides to call both.
+
+[00:20 – the user’s question]
+
+on screen (code):
+
+result = llm_with_tools.invoke(
+    "How will the weather be in munich today? Do you still have seats outdoor available?"
+)
+
+
+voice:
+here, the question mixes two ideas — checking the weather and checking if outdoor seating is available.
+the model has both tools bound, so instead of replying with plain text, it thinks,
+“i should call the weather tool and the seating tool.”
+
+[00:40 – the raw model output]
+
+on screen (simplified output):
+
+AIMessage(
+  content='',
+  tool_calls=[
+    {'name': 'fake_weather_api', 'args': {'city': 'Munich'}},
+    {'name': 'outdoor_seating_availability', 'args': {'city': 'Munich'}}
+  ]
+)
+
+
+voice:
+look — content is empty again.
+but in the tool_calls, there are two entries.
+one for fake_weather_api and one for outdoor_seating_availability.
+the llm basically said,
+
+“to answer this, i need to check both weather and outdoor seating.”
+
+[01:05 – making the model actually use the tools]
+
+on screen:
+title: “step 1: model → tool call (plan)”
+title: “step 2: python → tool execution (action)”
+voice:
+the next step is to actually execute the tools.
+the model just made the plan — now our python code runs those tools, collects their results, and adds them back to the conversation as new messages.
+
+[01:25 – executing tool calls one by one]
+
+on screen (code):
+
+from langchain_core.messages import HumanMessage, ToolMessage
+
+messages = [
+    HumanMessage(
+        "How will the weather be in munich today? I would like to eat outside if possible"
+    )
+]
+
+llm_output = llm_with_tools.invoke(messages)
+messages.append(llm_output)
+
+tool_mapping = {
+    "fake_weather_api": fake_weather_api,
+    "outdoor_seating_availability": outdoor_seating_availability,
+}
+
+for tool_call in llm_output.tool_calls:
+    tool = tool_mapping[tool_call["name"].lower()]
+    tool_output = tool.invoke(tool_call["args"])
+    messages.append(ToolMessage(tool_output, tool_call_id=tool_call["id"]))
+
+
+voice:
+let’s walk through this carefully:
+
+we start with a HumanMessage that contains the user’s question.
+
+we call the model once. it returns an AIMessage asking to call both tools.
+
+we loop through the tool_calls.
+
+for each call, we find the correct function in tool_mapping, run it, and create a ToolMessage with its result.
+these tool messages are now part of the conversation — so the model can “see” what the tools replied.
+
+[02:20 – what’s inside the messages list now]
+
+on screen (simplified):
+
+[
+  HumanMessage("How will the weather be..."),
+  AIMessage(tool_calls=[fake_weather_api, outdoor_seating_availability]),
+  ToolMessage("Sunny, 22°C"),
+  ToolMessage("Outdoor seating is available.")
+]
+
+
+voice:
+this list shows the whole story so far:
+first the human asked,
+then the ai requested two tools,
+then we gave it the tool results — sunshine and outdoor seating.
+
+[02:45 – giving everything back to the model]
+
+on screen (code):
+
+final = llm_with_tools.invoke(messages)
+print(final.content)
+
+
+voice:
+now we call the model again, but this time with the complete message list.
+this second call is where the llm combines all the pieces into a smooth natural-language response.
+
+[03:00 – the final ai response]
+
+on screen (output):
+
+"The weather in Munich today is sunny with a temperature of 22°C.
+Additionally, outdoor seating is available, so you can enjoy your meal outside!"
+
+
+voice:
+and there it is — a friendly, final answer that merges both tool results.
+the model didn’t just repeat raw data; it reasoned and wrote a natural sentence.
+
+[03:20 – the whole process summarized visually]
+
+on screen (diagram):
+
+🧑 user → 🤖 llm → 🧰 tool calls
+→ 🐍 python executes tools → 🧾 tool results → 🤖 llm final answer
+
+voice:
+in short, this is the two-pass process:
+
+first pass — llm figures out what to do.
+
+second pass — llm gets the results and explains them clearly.
+
+[03:40 – important teaching notes]
+
+voice:
+remind students:
+
+AIMessage.content is empty until the final pass.
+
+every ToolMessage must have the correct tool_call_id so the model knows which result belongs to which tool.
+
+this approach scales — you can have multiple tools, and the llm decides which to call.
+
+[04:00 – quick recap quiz for students]
+
+voice:
+1️⃣ what’s stored in AIMessage.tool_calls?
+➡️ structured tool call requests from the model.
+
+2️⃣ why do we invoke the model twice?
+➡️ first for planning tool usage, second for combining results.
+
+3️⃣ what’s in the final message?
+➡️ the complete human-friendly answer combining both tool outputs.
+
+[04:20 – closing line]
+voice:
+so now you’ve seen how a single llm call can branch into multiple tool calls —
+the foundation of reasoning + action systems in langchain.
+next time, we’ll explore how to handle real apis instead of fake ones,
+so your chatbot can answer with live data.

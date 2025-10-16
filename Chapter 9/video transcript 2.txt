@@ -1,0 +1,121 @@
+“Hey everyone 👋 welcome back!
+In this video, we’ll learn how to create a custom tool in LangChain — one that connects to your own data and lets your AI agent search through it intelligently.”
+
+“By the end of this tutorial, you’ll understand how to:
+1️⃣ Load a vector database,
+2️⃣ Build a custom tool class, and
+3️⃣ Use that tool inside a LangChain agent.”
+
+🧠 Section 1: Loading the Vector Store
+
+[Narrator]
+“Let’s start by loading our vector database.
+We’ll be using FAISS — a fast and efficient library for similarity search — and OpenAI embeddings to represent our text data.”
+
+(Code shown on screen)
+
+from langchain_openai import OpenAIEmbeddings
+from langchain_community.vectorstores import FAISS
+
+embeddings = OpenAIEmbeddings()
+vectorstore = FAISS.load_local("index", embeddings, allow_dangerous_deserialization=True)
+
+
+[Narrator continues]
+“Here, we’re loading a FAISS index that was previously created and saved locally under the folder name ‘index’.
+The allow_dangerous_deserialization=True parameter is used so FAISS can safely load the serialized vectors.”
+
+🛠 Section 2: Defining a Custom Tool
+
+[Narrator]
+“Next, we’ll create our own tool by subclassing LangChain’s BaseTool class.
+This is where we define exactly how the tool behaves when called by the agent.”
+
+(Code shown on screen)
+
+from typing import Optional
+from langchain.tools import BaseTool
+from langchain.callbacks.manager import AsyncCallbackManagerForToolRun, CallbackManagerForToolRun
+
+
+[Narrator]
+“Now, let’s define our custom tool class called CustomSearchTool.”
+
+(Code shown on screen)
+
+class CustomSearchTool(BaseTool):
+    name: str = "restaurant search"
+    description: str = "useful for when you need to answer questions about our restaurant"
+
+    def _run(self, query: str, run_manager: Optional[CallbackManagerForToolRun] = None) -> str:
+        store = vectorstore.as_retriever()
+        docs = store.invoke(query)
+        text_list = [doc.page_content for doc in docs]
+        return "\n".join(text_list)
+
+    async def _arun(self, query: str, run_manager: Optional[AsyncCallbackManagerForToolRun] = None) -> str:
+        raise NotImplementedError("custom_search does not support async")
+
+
+[Narrator explanation]
+“Let’s break this down.
+We define a name and a short description — this helps the agent know when to use this tool.”
+
+“The _run() method is where the main logic lives.
+We convert our FAISS vector store into a retriever, pass in the query, and then extract the page contents from the retrieved documents.”
+
+“The tool then returns those results as a single string — perfect for feeding back into the language model.”
+
+“The _arun() method is optional and is only needed if you plan to run it asynchronously. In this example, we’re not, so we just raise a NotImplementedError.”
+
+⚙️ Section 3: Integrating the Tool with an Agent
+
+[Narrator]
+“Now that our custom tool is ready, let’s integrate it into a LangChain agent.”
+
+(Code shown on screen)
+
+from langchain.agents import AgentType
+
+tools = [CustomSearchTool()]
+agent = initialize_agent(
+    tools,
+    llm,
+    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
+    verbose=True,
+    max_iterations=3
+)
+
+
+[Narrator continues]
+“We create a list containing our tool, and then initialize the agent.
+The ZERO_SHOT_REACT_DESCRIPTION agent type allows it to reason step-by-step and decide when to use the tool.”
+
+“The verbose=True flag helps us see exactly what’s happening under the hood,
+and max_iterations=3 limits how many reasoning steps it can take before finishing.”
+
+💬 Section 4: Asking the Agent a Question
+
+[Narrator]
+“Finally, let’s test our setup by asking a question.”
+
+(Code shown on screen)
+
+agent.invoke(input="Who are the members of the A-Team?")
+
+
+[Narrator continues]
+“When you run this, the agent will analyze the question,
+realize it needs information from your custom FAISS database,
+call the restaurant search tool,
+retrieve the relevant text, and present the answer.”
+
+🎯 Section 5: Recap and Closing
+
+[Narrator]
+“And that’s it! 🎉 You’ve just built your own custom tool in LangChain.”
+
+“With this setup, you can connect your AI agent to any private knowledge base — whether it’s restaurant data, product manuals, or company documents.”
+
+“From here, you can extend your tool to handle different domains,
+or even build multiple tools that your agent can use interchangeably.”

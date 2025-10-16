@@ -1,0 +1,81 @@
+“Let’s start by importing the required modules.
+We’ll use ChatOpenAI from langchain_openai to access OpenAI’s models,
+and a few utilities from the langchain.agents package to load and initialize tools.”
+
+(Code shown on screen)
+
+from langchain.agents import load_tools
+from langchain_openai import ChatOpenAI
+from langchain.agents import AgentType
+
+
+[Section 2: Initializing the LLM]
+“Next, we create our language model instance.
+Here, we’re using gpt-4o-mini, a lightweight and efficient OpenAI model that works great for small reasoning tasks.”
+
+(Code shown on screen)
+
+llm = ChatOpenAI(model="gpt-4o-mini")
+
+
+[Section 3: Loading tools]
+“Now comes the interesting part — adding tools.
+LangChain provides several built-in tools that help an agent perform specific functions,
+like math calculations, Wikipedia searches, or Python code execution.”
+
+“In this demo, we’ll use the LLM Math tool, which allows the agent to handle mathematical expressions safely and accurately.”
+
+(Code shown on screen)
+
+tool_names = ["llm-math"]
+tools = load_tools(tool_names, llm=llm)
+
+
+[Section 4: Initializing the Agent]
+“With our tools loaded, let’s initialize the agent.
+We’ll use the initialize_agent() function, passing in our tools,
+the language model, and the agent type.”
+
+“Here we’re using the ZERO_SHOT_REACT_DESCRIPTION agent type.
+This means the agent can reason step by step — deciding when to use a tool, and when to answer directly — without being given explicit examples.”
+
+(Code shown on screen)
+
+from langchain.agents import initialize_agent
+
+agent = initialize_agent(
+    tools,
+    llm,
+    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
+    verbose=True,
+    max_iterations=3
+)
+
+
+“Setting verbose=True will print the thought process and tool calls step by step,
+which helps us understand how the agent is reasoning internally.”
+
+[Section 5: Running the Agent]
+“Finally, let’s test our setup by asking a simple question —
+‘What is 100 divided by 25?’”
+
+“The agent will use its reasoning process to decide that a math calculation is required,
+call the llm-math tool, perform the computation, and return the correct answer.”
+
+(Code shown on screen)
+
+agent.invoke(input="What is 100 divided by 25?")
+
+
+[Section 6: Output Explanation]
+“When you run this, you’ll see the reasoning trace in your console —
+the agent first understands the question,
+calls the math tool, and then outputs:”
+
+‘The answer is 4.’
+
+[Outro]
+“And that’s it! 🎉 You just built a simple LangChain agent that can solve math problems using OpenAI’s GPT model and LangChain’s built-in tool system.”
+
+“If you’d like, you can extend this example by adding more tools,
+like search APIs or custom functions, to make your agent even smarter.”
